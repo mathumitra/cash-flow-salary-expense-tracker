@@ -1,0 +1,365 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#172b30">
+  <title>Cash-Flow | Salary &amp; Expense Tracker</title>
+
+  <link rel="stylesheet" href="styles.css">
+
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js"></script>
+  <script defer src="script.js"></script>
+</head>
+
+<body>
+
+  <a class="skip-link" href="#overview">Skip to dashboard</a>
+
+  <aside class="sidebar">
+
+    <a class="brand" href="#overview">
+      <span class="brand-mark" aria-hidden="true">
+        <i></i><i></i><i></i>
+      </span>
+      Cash<span>Flow.</span>
+    </a>
+
+    <nav aria-label="Dashboard navigation">
+      <a class="nav-link" href="#overview" aria-current="location">
+        Overview
+      </a>
+      <a class="nav-link" href="#manage">
+        Manage finances
+      </a>
+      <a class="nav-link" href="#breakdown">
+        Spending breakdown
+      </a>
+      <a class="nav-link" href="#history">
+        Expense history
+      </a>
+    </nav>
+
+    <div class="sidebar-note">
+      <span class="local-dot" aria-hidden="true"></span>
+      <span>Browser-based storage</span>
+      <p>Your salary and expenses stay in this browser.</p>
+    </div>
+
+  </aside>
+
+  <main id="overview">
+
+    <header class="page-header">
+
+      <div>
+        <p class="breadcrumb">
+          Personal finance
+          <span aria-hidden="true">/</span>
+          Overview
+        </p>
+
+        <h1>Salary &amp; Expense Tracker</h1>
+
+        <p class="intro">
+          Manage your income, track spending and stay on top of your balance.
+        </p>
+      </div>
+
+      <div class="header-actions">
+
+        <div class="currency-field">
+          <label for="currency">Display currency</label>
+
+          <select id="currency">
+            <option value="INR">INR (₹)</option>
+            <option value="USD">USD ($)</option>
+          </select>
+        </div>
+
+        <button id="downloadPdf" class="export" type="button">
+          <span class="download-icon" aria-hidden="true"></span>
+          Download PDF
+        </button>
+
+      </div>
+
+    </header>
+
+    <section class="overview" aria-labelledby="overview-title">
+
+      <div class="section-heading">
+        <h2 id="overview-title">Financial overview</h2>
+        <p id="rateInfo" role="status">Amounts in INR</p>
+      </div>
+
+      <div class="summary">
+
+        <article class="metric card">
+
+          <div class="metric-label">
+            <h3>Total salary</h3>
+            <span class="metric-symbol" aria-hidden="true">↙</span>
+          </div>
+
+          <strong id="salaryDisplay">₹0.00</strong>
+
+          <p class="metric-caption">Recorded income</p>
+
+        </article>
+
+        <article class="metric card">
+
+          <div class="metric-label">
+            <h3>Total expenses</h3>
+            <span class="metric-symbol expense-symbol" aria-hidden="true">
+              ↗
+            </span>
+          </div>
+
+          <strong id="expenseDisplay">₹0.00</strong>
+
+          <p class="metric-caption" id="entryCount">
+            0 expenses recorded
+          </p>
+
+        </article>
+
+        <article class="metric balance card" id="balanceCard">
+
+          <div class="metric-label">
+            <h3>Remaining balance</h3>
+            <span class="metric-symbol balance-symbol" aria-hidden="true">
+              ₹
+            </span>
+          </div>
+
+          <strong id="balanceDisplay">₹0.00</strong>
+
+          <p class="metric-caption">Income minus expenses</p>
+
+          <div class="balance-track" id="balanceTrack" hidden aria-hidden="true">
+            <span id="balanceBar"></span>
+          </div>
+
+        </article>
+
+      </div>
+
+    </section>
+
+    <p id="warning" class="warning" role="status" hidden></p>
+
+    <p id="message" class="message" role="status" hidden></p>
+
+    <div class="dashboard">
+
+      <section id="manage" class="card panel">
+
+        <div class="panel-heading">
+          <h2>Manage finances</h2>
+          <p>Record or update your income and spending.</p>
+        </div>
+
+        <div class="form-section">
+
+          <form id="salaryForm">
+
+            <label for="salary">
+              Monthly salary <span class="field-hint">(INR)</span>
+            </label>
+
+            <div class="inline-form">
+
+              <div class="amount-field">
+                <span aria-hidden="true">₹</span>
+
+                <input
+                  id="salary"
+                  type="number"
+                  min="0.01"
+                  max="1000000000"
+                  step="0.01"
+                  placeholder="0.00"
+                  required
+                >
+              </div>
+
+              <button type="submit" class="secondary">
+                Save salary
+              </button>
+
+            </div>
+
+          </form>
+
+        </div>
+
+        <form id="expenseForm">
+
+          <h3>Add an expense</h3>
+
+          <label for="expenseName">Expense name</label>
+
+          <input
+            id="expenseName"
+            type="text"
+            maxlength="80"
+            placeholder="e.g. Groceries"
+            required
+          >
+
+          <label for="expenseAmount">
+            Amount <span class="field-hint">(INR)</span>
+          </label>
+
+          <div class="amount-field">
+            <span aria-hidden="true">₹</span>
+
+            <input
+              id="expenseAmount"
+              type="number"
+              min="0.01"
+              max="1000000000"
+              step="0.01"
+              placeholder="0.00"
+              required
+            >
+          </div>
+
+          <button type="submit" class="primary">
+            <span aria-hidden="true">+</span> Add expense
+          </button>
+
+        </form>
+
+      </section>
+
+      <section id="breakdown" class="card panel chart-panel">
+
+        <div class="panel-heading">
+          <h2>Spending breakdown</h2>
+          <p>How your salary is allocated.</p>
+        </div>
+
+        <div class="chart-content">
+
+          <div class="chart-container">
+
+            <canvas
+              id="expenseChart"
+              role="img"
+              aria-label="Pie chart of expenses and remaining balance"
+              hidden
+            ></canvas>
+
+            <div
+              id="chartFallback"
+              class="chart-fallback"
+              role="img"
+              aria-label="No financial data yet"
+            ></div>
+
+          </div>
+
+          <div class="chart-totals">
+
+            <div class="legend-row">
+
+              <span class="legend-name">
+                <i class="legend-dot spent-dot" aria-hidden="true"></i>
+                Expenses
+              </span>
+
+              <strong id="spentShare">0%</strong>
+
+            </div>
+
+            <p id="chartSpent">₹0.00</p>
+
+            <div class="legend-row">
+
+              <span class="legend-name">
+                <i class="legend-dot remaining-dot" aria-hidden="true"></i>
+                Available
+              </span>
+
+              <strong id="remainingShare">0%</strong>
+
+            </div>
+
+            <p id="chartRemaining">₹0.00</p>
+
+          </div>
+
+        </div>
+
+        <p class="chart-note" id="chartDescription">
+          Enter your salary to see your spending breakdown.
+        </p>
+
+      </section>
+
+    </div>
+
+    <section id="history" class="card transactions">
+
+      <div class="panel-heading history-heading">
+
+        <div>
+          <h2>Expense history</h2>
+          <p>Review or remove individual expenses.</p>
+        </div>
+
+        <span id="historyCount" class="count">0 records</span>
+
+      </div>
+
+      <div
+        class="table-wrap"
+        tabindex="0"
+        role="region"
+        aria-label="Expense history table"
+      >
+
+        <table>
+
+          <thead>
+            <tr>
+              <th scope="col">Expense</th>
+              <th scope="col">Date added</th>
+              <th scope="col">Amount</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+
+          <tbody id="expenseList"></tbody>
+
+        </table>
+
+      </div>
+
+      <div id="emptyState" class="empty-state">
+
+        <span class="empty-icon" aria-hidden="true">≡</span>
+
+        <strong>No expenses yet</strong>
+
+        <p>New expenses will appear here.</p>
+
+      </div>
+
+    </section>
+
+    <footer>
+      Cash-Flow
+      <span aria-hidden="true">·</span>
+      Personal finance tracker
+    </footer>
+
+  </main>
+
+</body>
+</html>
